@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Image Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:"Segoe UI",sans-serif;
+    background:linear-gradient(135deg,#1b1f3b,#2d1b4f,#1b1f3b);
+    color:#fff;
+    min-height:100vh;
+}
+header{
+    padding:16px 30px;
+    background:rgba(0,0,0,.3);
+    font-size:20px;
+    font-weight:bold;
+}
+.main{
+    max-width:900px;
+    margin:40px auto;
+    padding:0 20px;
+}
+.card{
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(14px);
+    border-radius:16px;
+    padding:30px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+label{display:block;margin:14px 0 6px}
+textarea,select{
+    width:100%;
+    padding:14px;
+    border-radius:10px;
+    background:rgba(0,0,0,.4);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.15);
+    resize:none;
+}
+.actions{
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+}
+button{
+    flex:1;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+.primary{
+    background:linear-gradient(135deg,#7c7cff,#9f7cff);
+    color:#000;
+}
+.secondary{
+    background:linear-gradient(135deg,#38bdf8,#0ea5e9);
+    display:none;
+}
+#imageResult img{
+    max-width:100%;
+    border-radius:14px;
+    margin-top:20px;
+    box-shadow:0 20px 40px rgba(0,0,0,.6);
+}
+.loading{opacity:.7}
+footer{
+    text-align:center;
+    opacity:.6;
+    font-size:13px;
+    margin:30px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>🟣 AI Image Generator</header>
+
+<div class="main">
+<div class="card">
+
+<label>Describe your image</label>
+<textarea id="prompt" placeholder="A cinematic cyberpunk city at night, neon lights..."></textarea>
+
+<label>Art Style</label>
+<select id="style">
+    <option>Digital art</option>
+    <option>Anime style</option>
+    <option>Realistic photography</option>
+    <option>Cinematic lighting</option>
+    <option>Fantasy illustration</option>
+</select>
+
+<div class="actions">
+    <button class="primary" onclick="generateImage()">✨ Generate Image</button>
+    <button class="secondary" id="downloadBtn" onclick="downloadImage()">⬇ Download Image</button>
+</div>
+
+<div id="imageResult"></div>
+
+</div>
+</div>
+
+<footer>Powered by Pollinations AI</footer>
+
+<script>
+let currentImageUrl = "";
+
+function generateImage(){
+    const prompt = document.getElementById("prompt").value.trim();
+    const style = document.getElementById("style").value;
+
+    if(!prompt){
+        alert("Please describe the image");
+        return;
+    }
+
+    imageResult.innerHTML = `<div class="loading">Generating image...</div>`;
+    downloadBtn.style.display = "none";
+
+    const fullPrompt = prompt + ", " + style;
+    const url =
+        "https://image.pollinations.ai/prompt/" +
+        encodeURIComponent(fullPrompt) +
+        "?width=768&height=768&seed=" +
+        Math.floor(Math.random()*100000);
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = url;
+
+    img.onload = () => {
+        currentImageUrl = url;
+        imageResult.innerHTML = "";
+        imageResult.appendChild(img);
+        downloadBtn.style.display = "block";
+    };
+
+    img.onerror = () => {
+        imageResult.innerHTML = "❌ Failed to generate image.";
+    };
+}
+
+async function downloadImage(){
+    if(!currentImageUrl) return;
+
+    try{
+        const response = await fetch(currentImageUrl);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = "ai-image.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        URL.revokeObjectURL(blobUrl);
+    }catch(err){
+        alert("Download failed");
+    }
+}
+</script>
+
+</body>
+</html>
